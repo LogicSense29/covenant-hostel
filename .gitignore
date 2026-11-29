@@ -41,3 +41,64 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# Database migration, debug, and test scripts
+backup-database.js
+restore-database.js
+export-db.js
+export-old-db.js
+import-new-db.js
+simple-migrate.js
+migrate-data-simple.js
+migrate-railway-database.js
+migration-backup.json
+check-postgres-tools.js
+check-tenant-history.js
+check-twilio-logs.js
+check.js
+check_*.js
+check_*.sql
+check_*.cjs
+check_tenants.js
+cleanup-*.js
+cleanup-*.mjs
+cleanup.mjs
+debug-db.js
+debug.json
+debug_*.cjs
+debug_*.js
+fix-*.js
+get-color.js
+test-*.js
+test-*.jsx
+test-*.mjs
+test.js
+test.mjs
+run-cron-logic.js
+pay-history-test.js
+paymenttest.jsx
+fetch.js
+
+# SQL and JSON output files
+*.sql
+sql_results.txt
+stats_results.txt
+output.json
+
+# Documentation files (optional - remove this section if you want to commit them)
+DATABASE_*.md
+FINAL_FIXES_SUMMARY.md
+FIX_WHATSAPP_ERRORS.md
+GENERAL_ANNOUNCEMENT_TEMPLATE_FIXED.md
+implementation_plan.md
+NEXT_STEPS_WHATSAPP.md
+PHONE_EMAIL_VALIDATION.md
+QA_FIXES_SUMMARY.md
+RECURRING_CHARGES_IMPLEMENTATION.md
+SUSPENSE_BOUNDARY_FIX.md
+system-role.md
+TEMPLATE_*.md
+WHATSAPP_*.md
+
+# Temp directories
+/tmp

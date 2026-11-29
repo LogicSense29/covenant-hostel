@@ -87,10 +87,15 @@ export async function sendGuestInspectionConfirmation({ email, name, date, roomN
 
 export async function sendLandlordInspectionAlert({ name, email, phone, date, roomNumber, blockName, address, amount }) {
   const adminEmail = process.env.ADMIN_EMAIL;
-  if (!adminEmail) {
-    console.warn("ADMIN_EMAIL not set — skipping landlord notification.");
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) {
+    console.warn("ADMIN_EMAIL and MANAGEMENT_EMAIL not set — skipping landlord notification.");
     return;
   }
+  
   try {
     const transporter = createTransporter();
     const roomInfo = roomNumber ? `
@@ -99,7 +104,7 @@ export async function sendLandlordInspectionAlert({ name, email, phone, date, ro
     ` : "";
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `New Inspection Booked — ${name}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; background: #f4f7fb; padding: 30px; border-radius: 12px;">
@@ -121,7 +126,7 @@ export async function sendLandlordInspectionAlert({ name, email, phone, date, ro
         </div>
       `,
     });
-    console.log(`Landlord inspection notification sent to ${adminEmail}`);
+    console.log(`Landlord inspection notification sent to ${recipients.join(', ')}`);
   } catch (error) {
     console.error("Error sending landlord inspection notification:", error);
   }
@@ -240,7 +245,12 @@ export async function sendRentExpiryReminder({ email, name, roomNumber, expiryDa
 
 export async function sendAdminRentSummary({ expiries }) {
   const adminEmail = process.env.ADMIN_EMAIL;
-  if (!adminEmail || expiries.length === 0) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0 || expiries.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     const expiryListHtml = expiries.map(item => `
@@ -252,7 +262,7 @@ export async function sendAdminRentSummary({ expiries }) {
     `).join('');
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `Daily Rent Expiry Summary - ${new Date().toLocaleDateString()}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto;">
@@ -307,12 +317,17 @@ export async function sendPartialPaymentDueReminder({ email, name, roomNumber, d
 }
 
 export async function sendAdminPartialPaymentAlert({ adminEmail, tenantName, roomNumber, amount, installmentNumber, totalInstallments, dueDate }) {
-  if (!adminEmail) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `Installment Due: ${tenantName} — Room ${roomNumber}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px;">
@@ -330,12 +345,17 @@ export async function sendAdminPartialPaymentAlert({ adminEmail, tenantName, roo
 }
 
 export async function sendReceiptUploadedAlert({ adminEmail, tenantName, roomNumber, amount, receiptUrl }) {
-  if (!adminEmail) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `Receipt Uploaded — ${tenantName} (Room ${roomNumber})`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
@@ -383,12 +403,17 @@ export async function sendRecurringChargeDueReminder({ email, name, roomNumber, 
 }
 
 export async function sendAdminRecurringChargeAlert({ adminEmail, tenantName, roomNumber, chargeTitle, amount, dueDate }) {
-  if (!adminEmail) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `Recurring Charge Due: ${tenantName} — ${chargeTitle}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px;">
@@ -586,6 +611,8 @@ export async function sendPaymentReceiptEmail({
 
 export async function sendPaymentRejectedEmail({ email, name, amount, reason }) {
   const adminEmail = process.env.ADMIN_EMAIL;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
   try {
     const transporter = createTransporter();
     
@@ -615,11 +642,12 @@ export async function sendPaymentRejectedEmail({ email, name, amount, reason }) 
       console.log("Tenant payment rejection email preview: %s", nodemailer.getTestMessageUrl(tenantInfo));
     }
 
-    // Email to admin if configured
-    if (adminEmail) {
+    // Email to landlord + management if configured
+    const recipients = [adminEmail, managementEmail].filter(Boolean);
+    if (recipients.length > 0) {
       const adminInfo = await transporter.sendMail({
         from: `"Covenant Hostel" <${smtpUser}>`,
-        to: adminEmail,
+        to: recipients.join(', '),
         subject: `Rejected Payment Alert — Tenant: ${name}`,
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
@@ -671,12 +699,17 @@ export async function sendPartialPaymentOverdueAlert({ email, name, roomNumber, 
 }
 
 export async function sendAdminPartialPaymentOverdueAlert({ adminEmail, tenantName, roomNumber, amount, installmentNumber, totalInstallments, dueDate }) {
-  if (!adminEmail) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `OVERDUE Installment: ${tenantName} — Room ${roomNumber}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px;">
@@ -723,12 +756,17 @@ export async function sendRecurringChargeOverdueAlert({ email, name, roomNumber,
 }
 
 export async function sendAdminRecurringChargeOverdueAlert({ adminEmail, tenantName, roomNumber, chargeTitle, amount, dueDate }) {
-  if (!adminEmail) return;
+  const managementEmail = process.env.MANAGEMENT_EMAIL;
+  
+  // Build recipient list (landlord + management)
+  const recipients = [adminEmail, managementEmail].filter(Boolean);
+  if (recipients.length === 0) return;
+  
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
       from: `"Covenant Hostel" <${smtpUser}>`,
-      to: adminEmail,
+      to: recipients.join(', '),
       subject: `OVERDUE Recurring Charge: ${tenantName} — ${chargeTitle}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px;">
