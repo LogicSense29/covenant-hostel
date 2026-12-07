@@ -81,7 +81,8 @@ export default function ApprovalActions({ userId, status, payments = [] }) {
       if (res.ok) {
         toast.success("Application rejected and email sent.", { id: toastId });
         setShowRejectModal(false);
-        window.location.reload();
+        // Redirect to tenants list since this user no longer exists
+        window.location.href = "/landlord/tenants";
       } else {
         const errorText = await res.text();
         toast.error(errorText || "Rejection failed", { id: toastId });
