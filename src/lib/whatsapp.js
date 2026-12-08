@@ -28,6 +28,13 @@ try {
  * @returns {Promise<boolean>} - True if successful, false otherwise
  */
 export async function sendWhatsAppMessage({ to, body, contentSid, contentVariables, buttonVariables }) {
+  // ⚠️ FEATURE FLAG: Check if WhatsApp is enabled
+  const whatsappEnabled = process.env.WHATSAPP_ENABLED === "true";
+  if (!whatsappEnabled) {
+    console.log("⚠️ WhatsApp is disabled via WHATSAPP_ENABLED flag. Message not sent.");
+    return false;
+  }
+
   if (!client) {
     console.warn("Twilio WhatsApp is not configured. Missing account SID or Auth Token.");
     return false;

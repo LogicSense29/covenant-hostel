@@ -11,6 +11,17 @@ export const dynamic = "force-dynamic";
  * URL: https://yoursite.com/api/whatsapp/webhook
  */
 export async function POST(req) {
+  // ⚠️ FEATURE FLAG: Check if WhatsApp is enabled
+  const whatsappEnabled = process.env.WHATSAPP_ENABLED === "true";
+  if (!whatsappEnabled) {
+    console.log("⚠️ WhatsApp webhook disabled via WHATSAPP_ENABLED flag.");
+    // Return 200 to Twilio to prevent retries
+    return new NextResponse(
+      `<?xml version="1.0" encoding="UTF-8"?><Response></Response>`,
+      { status: 200, headers: { "Content-Type": "text/xml" } }
+    );
+  }
+
   try {
     // Twilio sends form-encoded data
     const text = await req.text();
